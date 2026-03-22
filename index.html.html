@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>RESPECT-MDT | ملف الجنود</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma; background: #0f172a; color: white; padding: 20px; }
+        .container { max-width: 800px; margin: auto; }
+        .card { background: #1e293b; padding: 15px; border-radius: 10px; border-right: 5px solid #fbbf24; margin-bottom: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        h1 { text-align: center; color: #fbbf24; border-bottom: 2px solid #fbbf24; padding-bottom: 10px; }
+        h3 { margin: 0 0 10px 0; color: #38bdf8; }
+        ul { list-style: none; padding: 0; }
+        li { background: #334155; margin: 5px 0; padding: 12px; display: flex; justify-content: space-between; border-radius: 6px; align-items: center; }
+        .x-btn { color: #f87171; cursor: pointer; font-weight: bold; border: 1px solid #f87171; padding: 2px 10px; border-radius: 4px; transition: 0.2s; }
+        .x-btn:hover { background: #f87171; color: white; }
+        .input-group { margin-top: 20px; display: flex; gap: 10px; }
+        input { flex: 1; padding: 12px; border-radius: 8px; border: none; background: #0f172a; color: white; border: 1px solid #334155; }
+        .add-btn { background: #fbbf24; border: none; padding: 10px 20px; cursor: pointer; font-weight: bold; border-radius: 8px; color: #000; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🛡️ نظام RESPECT-MDT (الجنود)</h1>
+
+        <div class="card"><h3>📢 الأخبار العاجلة</h3><ul id="newsList"></ul></div>
+        <div class="card"><h3>📜 أوامر القيادة</h3><ul id="ordersList"></ul></div>
+        <div class="card"><h3>🎖️ الترقيات الأخيرة</h3><ul id="promoList"></ul></div>
+        <div class="card"><h3>📉 تنتيلات الأشخاص</h3><ul id="demoList"></ul></div>
+        <div class="card"><h3>📂 سجل القضايا</h3><ul id="casesList"></ul></div>
+
+        <div class="input-group">
+            <input type="text" id="caseInput" placeholder="اكتب تفاصيل القضية يدوياً...">
+            <button class="add-btn" onclick="addCase()">إضافة قضية</button>
+        </div>
+    </div>
+
+    <script>
+        function updateUI() {
+            // جلب البيانات من ذاكرة المتصفح المشتركة
+            const data = JSON.parse(localStorage.getItem('RESPECT_STORAGE')) || { news:[], orders:[], promos:[], demos:[], cases:[] };
+            
+            render('newsList', data.news, 'news');
+            render('ordersList', data.orders, 'orders');
+            render('promoList', data.promos, 'promos');
+            render('demoList', data.demos, 'demos');
+            render('casesList', data.cases, 'cases');
+        }
+
+        function render(id, items, category) {
+            const list = document.getElementById(id);
+            list.innerHTML = '';
+            items.forEach((text, index) => {
+                list.innerHTML += `<li>${text} <span class="x-btn" onclick="removeItem('${category}', ${index})">X</span></li>`;
+            });
+        }
+
+        function addCase() {
+            const val = document.getElementById('caseInput').value;
+            if(!val) return;
+            const data = JSON.parse(localStorage.getItem('RESPECT_STORAGE')) || { news:[], orders:[], promos:[], demos:[], cases:[] };
+            data.cases.push(val);
+            localStorage.setItem('RESPECT_STORAGE', JSON.stringify(data));
+            document.getElementById('caseInput').value = '';
+            updateUI();
+        }
+
+        function removeItem(category, index) {
+            const data = JSON.parse(localStorage.getItem('RESPECT_STORAGE'));
+            data[category].splice(index, 1);
+            localStorage.setItem('RESPECT_STORAGE', JSON.stringify(data));
+            updateUI();
+        }
+
+        // تحديث كل ثانية لمراقبة التغييرات القادمة من صفحة القيادات
+        setInterval(updateUI, 1000);
+        window.onload = updateUI;
+    </script>
+</body>
+</html>
